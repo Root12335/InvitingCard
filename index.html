@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تهنئة رمضان المبارك</title>
+    <style>
+        @font-face {
+            font-family: 'MOH';
+            src: url('MOH-Regular .ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'MOH', 'Arial', sans-serif;
+            direction: rtl;
+        }
+
+        /* ===== INPUT OVERLAY ===== */
+        .input-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .input-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .input-box {
+            background: #1f5e4b;
+            border: 2px solid rgba(143, 143, 80, 0.5);
+            border-radius: 20px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .input-box h2 {
+            font-family: 'MOH', Arial, sans-serif;
+            color: #fff;
+            font-size: clamp(18px, 3vw, 30px);
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .input-field {
+            font-family: 'MOH', Arial, sans-serif;
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 24px;
+            border: 2px solid rgba(143, 143, 80, 0.6);
+            border-radius: 12px;
+            text-align: center;
+            direction: rtl;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-field:focus {
+            border-color: #8f8f50;
+            box-shadow: 0 0 15px rgba(143, 143, 80, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .submit-btn {
+            font-family: 'MOH', Arial, sans-serif;
+            margin-top: 20px;
+            padding: 16px 50px;
+            font-size: 24px;
+            background: #8f8f50;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: normal;
+        }
+
+        .submit-btn:hover {
+            background: #a5a55e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(143, 143, 80, 0.4);
+        }
+
+        .error-message {
+            color: #ff8888;
+            font-size: 18px;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            height: 25px;
+        }
+
+        .error-message.show {
+            opacity: 1;
+        }
+
+        /* ===== MAIN CARD ===== */
+        .card {
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #205f4b 0%, #1f5c4b 30%, #1e574c 60%, #1d534d 80%, #1e514e 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== DECORATIVE BACKGROUND ELEMENTS ===== */
+
+        /* Curved sweeping lines from upper-left area */
+        .bg-curves {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-curves svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Left lantern/diamond decoration */
+        .lantern-decoration {
+            position: absolute;
+            left: 5%;
+            top: 15%;
+            width: 40px;
+            height: 300px;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* ===== CALLIGRAPHY SECTION ===== */
+        .calligraphy-section {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 8vh;
+            padding-bottom: 3vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        .calligraphy-svg {
+            width: 320px;
+            height: auto;
+            max-width: 55vw;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.15));
+        }
+
+        .calligraphy-img {
+            width: 650px;
+            height: auto;
+            max-width: 75vw;
+            display: block;
+            /* Make the black background disappear over the green (like the PDF) */
+            mix-blend-mode: screen;
+            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.18));
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ===== TEXT SECTION ===== */
+        .text-section {
+            flex: 0 0 auto;
+            padding: 2vh 8% 0 8%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .text-line {
+            font-size: clamp(18px, 3vw, 30px);
+            line-height: 1.55;
+            color: #fefffa;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .text-line.gold {
+            color: #8f8f50;
+        }
+
+        /* Dynamic personalized message */
+        .dynamic-section {
+            padding: 3vh 8% 0 8%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.8s ease;
+        }
+
+        .dynamic-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dynamic-text {
+            font-size: clamp(18px, 3vw, 30px);
+            line-height: 1.55;
+            color: #fefffa;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .user-name {
+            color: #d4af37;
+            display: inline;
+            animation: nameGlow 2.5s ease-in-out infinite;
+        }
+
+        /* ===== SPACER ===== */
+        .spacer {
+            flex: 1 1 auto;
+            min-height: 5vh;
+        }
+
+        /* ===== SEPARATOR LINE ===== */
+        .separator {
+            width: 92%;
+            margin: 0 auto;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, #8f8f50 10%, #8f8f50 90%, transparent 100%);
+            opacity: 0.6;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            flex: 0 0 auto;
+            padding: 25px 5% 30px 5%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Saudi MOH Logo (palm tree) */
+        .moh-logo svg {
+            width: 70px;
+            height: 70px;
+        }
+
+        .moh-text {
+            text-align: center;
+        }
+
+        .moh-text-ar {
+            font-family: 'MOH', Arial, sans-serif;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .moh-text-en {
+            font-family: Arial, sans-serif;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            direction: ltr;
+        }
+
+        /* NHEOC Logo */
+        .nheoc-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nheoc-logo svg {
+            width: 55px;
+            height: 55px;
+        }
+
+        .nheoc-text-block {
+            text-align: left;
+            direction: ltr;
+        }
+
+        .nheoc-title {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nheoc-subtitle-ar {
+            font-family: 'MOH', Arial, sans-serif;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 10px;
+            direction: rtl;
+        }
+
+        .nheoc-subtitle-en {
+            font-family: Arial, sans-serif;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 9px;
+            direction: ltr;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes nameGlow {
+            0%, 100% {
+                text-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            }
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .calligraphy-section {
+                padding-top: 5vh;
+                padding-bottom: 2vh;
+            }
+
+            .calligraphy-svg {
+                width: 220px;
+            }
+
+            .calligraphy-img {
+                width: 220px;
+            }
+
+            .text-section {
+                padding: 1vh 6% 0 6%;
+            }
+
+            .text-line {
+                letter-spacing: 1px;
+            }
+
+            .dynamic-section {
+                padding: 2vh 6% 0 6%;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px 5% 25px 5%;
+            }
+
+            .moh-logo svg {
+                width: 50px;
+                height: 50px;
+            }
+
+            .moh-text-ar {
+                font-size: 18px;
+            }
+
+            .nheoc-title {
+                font-size: 16px;
+            }
+
+            .input-box {
+                padding: 35px 25px;
+            }
+
+            .input-box h2 {
+                font-size: clamp(18px, 3vw, 30px);
+            }
+
+            .input-field {
+                font-size: 20px;
+            }
+
+            .submit-btn {
+                font-size: 20px;
+                padding: 14px 40px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .card {
+                max-width: 700px;
+                margin: 0 auto;
+                min-height: 100vh;
+                box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Input Overlay -->
+    <div class="input-overlay" id="inputOverlay">
+        <div class="input-box">
+            <h2>تهنئة رمضان المبارك</h2>
+            <input
+                type="text"
+                id="nameInput"
+                class="input-field"
+                placeholder="اكتب اسمك هنا"
+                maxlength="30"
+                autocomplete="off"
+            />
+            <br>
+            <button class="submit-btn" id="submitBtn">عرض التهنئة</button>
+            <div class="error-message" id="errorMessage">الرجاء إدخال الاسم</div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card" id="mainCard">
+
+        <!-- Background Decorative Curves -->
+        <div class="bg-curves">
+            <svg viewBox="0 0 800 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Sweeping curved lines from upper-left -->
+                <path d="M 0 200 Q 200 100 500 50 Q 650 30 800 80" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" fill="none"/>
+                <path d="M 0 280 Q 200 160 500 100 Q 650 70 800 130" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" fill="none"/>
+                <path d="M 0 360 Q 200 220 500 160 Q 650 130 800 200" stroke="rgba(255,255,255,0.05)" stroke-width="1.5" fill="none"/>
+                <path d="M 0 440 Q 200 300 500 230 Q 650 200 800 280" stroke="rgba(255,255,255,0.04)" stroke-width="1.5" fill="none"/>
+
+                <!-- Left side lantern/diamond decoration -->
+                <g transform="translate(30, 180)" opacity="0.15" stroke="rgba(255,255,255,0.8)" stroke-width="1.2" fill="none">
+                    <!-- Top diamond -->
+                    <line x1="15" y1="0" x2="15" y2="30"/>
+                    <rect x="5" y="30" width="20" height="20" transform="rotate(45, 15, 40)"/>
+                    <line x1="15" y1="55" x2="15" y2="80"/>
+                    <!-- Small diamonds -->
+                    <rect x="10" y="80" width="10" height="10" transform="rotate(45, 15, 85)"/>
+                    <line x1="15" y1="95" x2="15" y2="115"/>
+                    <!-- Middle diamond -->
+                    <rect x="3" y="115" width="24" height="24" transform="rotate(45, 15, 127)"/>
+                    <line x1="15" y1="145" x2="15" y2="170"/>
+                    <!-- Circle -->
+                    <circle cx="15" cy="185" r="15"/>
+                    <circle cx="15" cy="185" r="8"/>
+                    <line x1="15" y1="200" x2="15" y2="225"/>
+                    <!-- Bottom diamond -->
+                    <rect x="5" y="225" width="20" height="20" transform="rotate(45, 15, 235)"/>
+                    <line x1="15" y1="250" x2="15" y2="280"/>
+                    <rect x="10" y="280" width="10" height="10" transform="rotate(45, 15, 285)"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Calligraphy: رمضان (provided image) -->
+        <div class="calligraphy-section">
+            <img class="calligraphy-img" src="2.png" alt="رمضان" />
+        </div>
+
+        <!-- Main Greeting Text -->
+        <div class="text-section">
+            <div class="text-line">اهنئكـــــم بحلـــــــــول</div>
+            <div class="text-line gold">شــهر رمضــان المبــارك</div>
+            <div class="text-line">أعـــــــــاده الله علينـــــــا</div>
+            <div class="text-line">وعليكــم بالخيــر واليمــن</div>
+            <div class="text-line">والبـــركات، وكل عــــام</div>
+            <div class="text-line">وأنتـــــم بألــــــف خـــــير</div>
+            <div class="text-line">وصحـــــــة وسلامــــــة</div>
+        </div>
+
+        <!-- Dynamic Personalized Message -->
+        <div class="dynamic-section" id="dynamicSection">
+            <div class="dynamic-text">
+                وكل عام وأنت يا <span class="user-name" id="userName"></span> بألف خير
+            </div>
+        </div>
+
+        <!-- Spacer -->
+        <div class="spacer"></div>
+
+        <!-- Separator Line -->
+        <div class="separator"></div>
+
+        <!-- Footer with Logos -->
+        <div class="footer">
+            <!-- MOH Logo (Right side in RTL) -->
+            <div class="footer-group">
+                <!-- Saudi MOH Palm Tree Logo -->
+                <div class="moh-logo">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <g fill="#fff" opacity="0.9">
+                            <!-- Palm tree trunk -->
+                            <rect x="47" y="25" width="6" height="35" rx="2"/>
+                            <!-- Palm fronds -->
+                            <path d="M 50 25 Q 50 10 35 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <path d="M 50 25 Q 50 8 65 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <path d="M 50 28 Q 40 15 25 15" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <path d="M 50 28 Q 60 15 75 15" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <path d="M 50 32 Q 35 22 20 28" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <path d="M 50 32 Q 65 22 80 28" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <!-- Crossed swords base -->
+                            <path d="M 20 70 Q 35 55 50 60 Q 65 55 80 70" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <path d="M 25 80 Q 40 65 50 68 Q 60 65 75 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="moh-text">
+                    <div class="moh-text-ar">وزارة الصحة</div>
+                    <div class="moh-text-en">Ministry of Health</div>
+                </div>
+            </div>
+
+            <!-- NHEOC Logo (Left side in RTL) -->
+            <div class="footer-group nheoc-group">
+                <!-- NHEOC spiral logo -->
+                <div class="nheoc-logo">
+                    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                        <g opacity="0.85">
+                            <!-- Spiral circle -->
+                            <circle cx="40" cy="40" r="25" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.4"/>
+                            <!-- Inner spiral -->
+                            <path d="M 40 40 Q 40 25 55 25 Q 70 25 70 40 Q 70 55 55 55 Q 40 55 40 45 Q 40 35 48 35 Q 55 35 55 40 Q 55 48 48 48 Q 42 48 42 43" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.7"/>
+                            <!-- Fingerprint-like outer lines -->
+                            <path d="M 15 40 Q 15 15 40 15" stroke="#fff" stroke-width="1" fill="none" opacity="0.4"/>
+                            <path d="M 18 50 Q 10 20 35 12" stroke="#fff" stroke-width="1" fill="none" opacity="0.3"/>
+                            <path d="M 25 58 Q 8 30 30 10" stroke="#fff" stroke-width="1" fill="none" opacity="0.3"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="nheoc-text-block">
+                    <div class="nheoc-title">NHEOC</div>
+                    <div class="nheoc-subtitle-ar">المركز الوطني لإدارة الأزمات والكوارث الصحية</div>
+                    <div class="nheoc-subtitle-en">National Health Emergency Operations Center</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('nameInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const inputOverlay = document.getElementById('inputOverlay');
+        const dynamicSection = document.getElementById('dynamicSection');
+        const userName = document.getElementById('userName');
+
+        // Submit on Enter key
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') showGreeting();
+        });
+
+        // Submit on button click
+        submitBtn.addEventListener('click', showGreeting);
+
+        // Hide error when typing
+        nameInput.addEventListener('input', function() {
+            errorMessage.classList.remove('show');
+        });
+
+        function showGreeting() {
+            const name = nameInput.value.trim();
+
+            if (name === '') {
+                errorMessage.classList.add('show');
+                nameInput.focus();
+                return;
+            }
+
+            errorMessage.classList.remove('show');
+
+            // Set the name
+            userName.textContent = name;
+
+            // Hide the input overlay with animation
+            inputOverlay.classList.add('hidden');
+
+            // Show the dynamic greeting after overlay fades
+            setTimeout(() => {
+                dynamicSection.classList.add('show');
+            }, 600);
+        }
+    </script>
+</body>
+</html>
